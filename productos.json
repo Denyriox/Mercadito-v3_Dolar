@@ -1,6 +1,6 @@
 
 {
-  "dolar": 934.29
+  "dolar": 934.30
   ,
   "productos": [
    {"id": 1, "nombre": "Acido Borico", "gramos": 45, "precio": "0,5", "categoria": "General"},
@@ -156,8 +156,8 @@
    {"id": 155, "nombre": "Pimienta Blanca Entera", "gramos": 20, "precio": "0.76", "categoria": "General"},
    {"id": 156, "nombre": "Pimienta Blanca Pura Molida", "gramos": 20, "precio": "0.97", "categoria": "General"},
    {"id": 157, "nombre": "Café Molido", "gramos": 250, "precio": "3.50", "categoria": "General"},
-   {"id": 158, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
-   {"id": 159, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
+   {"id": 158, "nombre": "Cafe Molido", "gramos": 100, "precio": "1.4", "categoria": "General"},
+   {"id": 159, "nombre": "Pulsera Arbolito balines corrugados", "gramos": 0, "precio": "3.50", "categoria": "General"},
    {"id": 160, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
    {"id": 161, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
    {"id": 162, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
