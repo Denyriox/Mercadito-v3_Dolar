@@ -111,7 +111,7 @@
    {"id": 108, "nombre": "Tilo", "gramos": 20, "precio": "0,83", "categoria": "General"},
    {"id": 109, "nombre": "Tomillo", "gramos": 30, "precio": "0,50", "categoria": "General"},
    {"id": 110, "nombre": "Toronjil", "gramos": 15, "precio": "0,52", "categoria": "General"},
-   {"id": 111, "nombre": "Turrón", "gramos": 1, "precio": "0,59", "categoria": "General"},
+   {"id": 111, "nombre": "Turrón", "gramos": 1, "precio": "0,42", "categoria": "General"},
    {"id": 112, "nombre": "Vainilla Favorit-Mas", "gramos": 1, "precio": "1,58", "categoria": "General"},
    {"id": 113, "nombre": "Valeriana", "gramos": 10, "precio": "0,56", "categoria": "General"},
    {"id": 114, "nombre": "Ajonjolí", "gramos": 45, "precio": "0,49", "categoria": "General"},
