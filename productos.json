@@ -159,7 +159,7 @@
    {"id": 158, "nombre": "Cafe Molido", "gramos": 100, "precio": "1.4", "categoria": "General"},
    {"id": 159, "nombre": "Pulsera Arbolito balines corrugados", "gramos": 0, "precio": "3.50", "categoria": "General"},
    {"id": 160, "nombre": "Nevazucar", "gramos": 100, "precio": "0.64", "categoria": "General"},
-   {"id": 161, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
+   {"id": 161, "nombre": "Hoja d guayaba", "gramos": 15, "precio": "0.52", "categoria": "General"},
    {"id": 162, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
    {"id": 163, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
 
