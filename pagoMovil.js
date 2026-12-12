@@ -1,19 +1,32 @@
 // pagoMovil.js
 
-// Datos del QR S7B (Suiche 7B) de Kamil. El payload es un JSON cifrado con
-// AES-256-CBC (clave/IV en texto, tal como los usa la app del banco), en
-// base64, seguido de merchantId y strong_id (timestamp de generación).
-const QR_KAMIL = {
-    merchantId: '0102',
-    key: '871b17da0dd6d72e4bbfee126928e74c',
-    iv: '8313014167d9aa6d',
-    id: 'V29973432',
-    phone: '584242644463',
-    description: 'Pago con QR',
-    versions: 'versionName: 1.0.8.16 - keyVersion: 1'
+// Datos de los QR S7B (Suiche 7B) de Adela y Kamil. El payload es un JSON
+// cifrado con AES-256-CBC (clave/IV en texto, tal como los usa la app del
+// banco), en base64, seguido de merchantId y strong_id (timestamp de
+// generación). La clave, el IV y el merchantId (Banco de Venezuela) son los
+// mismos para ambos; solo cambian id, phone y versions. Los de Adela salen
+// de descifrar el QR estático qr/adela-qr.png: sin monto, el payload
+// generado reproduce exactamente el del PNG.
+const QR_S7B_MERCHANT_ID = '0102';
+const QR_S7B_KEY = '871b17da0dd6d72e4bbfee126928e74c';
+const QR_S7B_IV = '8313014167d9aa6d';
+
+const DATOS_QR = {
+    Adela: {
+        id: 'V09162334',
+        phone: '584264146159',
+        description: 'Pago con QR',
+        versions: 'versionName: 1.0.11.7 - keyVersion: 2'
+    },
+    Kamil: {
+        id: 'V29973432',
+        phone: '584242644463',
+        description: 'Pago con QR',
+        versions: 'versionName: 1.0.8.16 - keyVersion: 1'
+    }
 };
 
-let qrKamilObserver = null;
+let qrDinamicoObserver = null;
 
 async function obtenerDatosPagoMovil() {
     const response = await fetch('pago-movil.json');
@@ -38,29 +51,30 @@ function formatearMontoS7B(texto) {
     return `${entero},${decimales}`;
 }
 
-// Genera el contenido del QR con el monto indicado (formato "XXXX,XX").
-function generarPayloadQrKamil(monto) {
+// Genera el contenido del QR de la persona indicada con el monto indicado
+// (formato "XXXX,XX").
+function generarPayloadQr(datosQr, monto) {
     const json = {
-        id: QR_KAMIL.id,
-        phone: QR_KAMIL.phone,
-        bank: QR_KAMIL.merchantId,
-        description: QR_KAMIL.description,
+        id: datosQr.id,
+        phone: datosQr.phone,
+        bank: QR_S7B_MERCHANT_ID,
+        description: datosQr.description,
         ...(monto ? { amount: monto } : {}),
-        versions: QR_KAMIL.versions
+        versions: datosQr.versions
     };
 
     const cifrado = CryptoJS.AES.encrypt(
         JSON.stringify(json),
-        CryptoJS.enc.Utf8.parse(QR_KAMIL.key),
+        CryptoJS.enc.Utf8.parse(QR_S7B_KEY),
         {
-            iv: CryptoJS.enc.Utf8.parse(QR_KAMIL.iv),
+            iv: CryptoJS.enc.Utf8.parse(QR_S7B_IV),
             mode: CryptoJS.mode.CBC,
             padding: CryptoJS.pad.Pkcs7
         }
     );
     const datos = CryptoJS.enc.Base64.stringify(cifrado.ciphertext);
     const strongId = Math.floor(Date.now() / 1000);
-    return `${datos}?merchantId=${QR_KAMIL.merchantId}&strong_id=${strongId}`;
+    return `${datos}?merchantId=${QR_S7B_MERCHANT_ID}&strong_id=${strongId}`;
 }
 
 // Dibuja el QR dinámico dentro del contenedor indicado.
@@ -68,10 +82,10 @@ function generarPayloadQrKamil(monto) {
 //  - 4 módulos de zona de silencio (los QR del banco la llevan; qrcodejs no la agrega)
 //  - módulos enteros (8 px en el canvas, 4 px en pantalla), sin anti-aliasing
 //  - nivel de corrección L, igual que los QR de muestra (versión 10)
-function dibujarQrKamil(contenedor) {
-    if (!contenedor) return;
+function dibujarQrDinamico(contenedor, tab) {
+    if (!contenedor || !DATOS_QR[tab]) return;
     const totalBs = document.getElementById('cart-total-bs')?.textContent || '0,00';
-    const payload = generarPayloadQrKamil(formatearMontoS7B(totalBs));
+    const payload = generarPayloadQr(DATOS_QR[tab], formatearMontoS7B(totalBs));
 
     // Usamos la librería solo para calcular la matriz del QR.
     const aux = document.createElement('div');
@@ -118,28 +132,28 @@ function dibujarQrKamil(contenedor) {
 }
 
 // Mantiene el QR sincronizado si cambia el total mientras la tarjeta está abierta.
-function observarTotalCarrito(tarjeta) {
-    if (qrKamilObserver) {
-        qrKamilObserver.disconnect();
-        qrKamilObserver = null;
+function observarTotalCarrito(tarjeta, tab) {
+    if (qrDinamicoObserver) {
+        qrDinamicoObserver.disconnect();
+        qrDinamicoObserver = null;
     }
     const totalElem = document.getElementById('cart-total-bs');
     if (!totalElem || !tarjeta) return;
-    qrKamilObserver = new MutationObserver(() => {
+    qrDinamicoObserver = new MutationObserver(() => {
         if (!document.body.contains(tarjeta)) {
-            qrKamilObserver.disconnect();
-            qrKamilObserver = null;
+            qrDinamicoObserver.disconnect();
+            qrDinamicoObserver = null;
             return;
         }
-        dibujarQrKamil(tarjeta.querySelector('#qr-kamil-dinamico'));
+        dibujarQrDinamico(tarjeta.querySelector('#qr-dinamico'), tab);
     });
-    qrKamilObserver.observe(totalElem, { childList: true, characterData: true, subtree: true });
+    qrDinamicoObserver.observe(totalElem, { childList: true, characterData: true, subtree: true });
 }
 
 function cerrarTarjeta(tarjeta) {
-    if (qrKamilObserver) {
-        qrKamilObserver.disconnect();
-        qrKamilObserver = null;
+    if (qrDinamicoObserver) {
+        qrDinamicoObserver.disconnect();
+        qrDinamicoObserver = null;
     }
     tarjeta.remove();
 }
@@ -165,10 +179,10 @@ function mostrarTarjetaPagoMovil(tab = 'Adela') {
             //totalUsd = document.getElementById('cart-total-usd')?.textContent || '0,00';
         } catch(e) {}
 
-        // Para Kamil se genera el QR con el monto actual del carrito;
-        // para Adela se mantiene el QR estático.
-        const qrHtml = tab === 'Kamil'
-            ? `<div id="qr-kamil-dinamico" class="qr-kamil-dinamico" style="display:flex;align-items:center;justify-content:center;border-radius:16px;background:white;box-shadow:0 2px 8px #0002;"></div>`
+        // Para Adela y Kamil se genera el QR con el monto actual del carrito;
+        // cualquier otra pestaña (si algún día la hay) usa el QR estático.
+        const qrHtml = DATOS_QR[tab]
+            ? `<div id="qr-dinamico" class="qr-dinamico" style="display:flex;align-items:center;justify-content:center;border-radius:16px;background:white;box-shadow:0 2px 8px #0002;"></div>`
             : `<img src="qr/${tab.toLowerCase()}-qr.png" alt="QR ${tab}" style="max-width:180px;border-radius:16px;box-shadow:0 2px 8px #0002;">`;
 
         tarjeta.innerHTML = `
@@ -195,9 +209,9 @@ function mostrarTarjetaPagoMovil(tab = 'Adela') {
         `;
         document.body.appendChild(tarjeta);
 
-        if (tab === 'Kamil') {
-            dibujarQrKamil(tarjeta.querySelector('#qr-kamil-dinamico'));
-            observarTotalCarrito(tarjeta);
+        if (DATOS_QR[tab]) {
+            dibujarQrDinamico(tarjeta.querySelector('#qr-dinamico'), tab);
+            observarTotalCarrito(tarjeta, tab);
         }
 
         // Tabs
