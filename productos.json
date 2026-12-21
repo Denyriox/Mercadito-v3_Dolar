@@ -1,6 +1,6 @@
 
 {
-  "dolar": 940.00
+  "dolar": 947.40
   ,
   "productos": [
    {"id": 1, "nombre": "Acido Borico", "gramos": 45, "precio": "0,5", "categoria": "General"},
@@ -160,8 +160,8 @@
    {"id": 159, "nombre": "Pulsera Arbolito balines corrugados", "gramos": 0, "precio": "3.50", "categoria": "General"},
    {"id": 160, "nombre": "Nevazucar", "gramos": 100, "precio": "0.64", "categoria": "General"},
    {"id": 161, "nombre": "Hoja d guayaba", "gramos": 15, "precio": "0.52", "categoria": "General"},
-   {"id": 162, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
-   {"id": 163, "nombre": "null", "gramos": 0, "precio": "0.00", "categoria": "General"},
+   {"id": 162, "nombre": "Esencias", "gramos": 1, "precio": "3.50", "categoria": "General"},
+   {"id": 163, "nombre": "cerezas rojas en almíbar", "gramos": 100, "precio": "2.97", "categoria": "General"},
 
 
    {"id": 201, "nombre": "Kamil Casabe Mini Galleta", "gramos": 1, "precio": "2.00", "categoria": "Kamil"},
